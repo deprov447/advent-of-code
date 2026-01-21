@@ -5,17 +5,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"sort"
 	"strconv"
 	"strings"
 )
 
 func main() {
-	isV2 := flag.Bool("v2", false, "is v2 of question")
-	limit := flag.Int("limit", 10, "number of times to run the circuit")
 	inputFilePath := flag.String("input", "./input.txt", "path of input file")
 	flag.Parse()
-	fmt.Printf("isV2: %d, limit: %d\n", *isV2, *limit)
 
 	inp, _ := os.ReadFile(*inputFilePath)
 	inpS := strings.Split(string(inp), "\n")
@@ -28,7 +24,7 @@ func main() {
 		point.z, _ = strconv.Atoi(pointRaw[2])
 		points[i] = point
 	}
-	output := solve(points, *limit)
+	output := solve(points)
 	fmt.Println(output)
 }
 
@@ -36,7 +32,7 @@ type Point struct {
 	x, y, z int
 }
 
-func solve(points []Point, limit int) int {
+func solve(points []Point) int {
 	pq := make(PriorityQueue, 0)
 	heap.Init(&pq)
 
@@ -47,9 +43,6 @@ func solve(points []Point, limit int) int {
 				priority:  findDistance(points, i, j),
 			}
 			heap.Push(&pq, &item)
-			if pq.Len() > limit {
-				_ = heap.Pop(&pq).(*PQitem)
-			}
 		}
 	}
 
@@ -58,20 +51,12 @@ func solve(points []Point, limit int) int {
 	for pq.Len() > 0 {
 		item := heap.Pop(&pq).(*PQitem)
 		u.Union(item.pointPair[0], item.pointPair[1])
+		if u.numComponents == 1 {
+			return points[item.pointPair[0]].x * points[item.pointPair[1]].x
+		}
 	}
 
-	numChild := make([]int, len(points))
-	for node := range numChild {
-		numChild[u.FindParent(node)]++
-	}
-	sort.Ints(numChild)
-
-	res := 1
-	for i := range 3 {
-		res *= numChild[len(numChild)-i-1]
-	}
-
-	return res
+	return -1
 }
 
 var dp map[int]map[int]int

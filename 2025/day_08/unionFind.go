@@ -1,8 +1,9 @@
 package main
 
 type UnionFind struct {
-	rank   []int
-	parent []int
+	rank          []int
+	parent        []int
+	numComponents int
 }
 
 func (u *UnionFind) Init(nodes int) {
@@ -11,6 +12,7 @@ func (u *UnionFind) Init(nodes int) {
 	for i := range nodes {
 		u.parent[i] = i
 	}
+	u.numComponents = nodes
 }
 
 func (u *UnionFind) FindParent(i int) int {
@@ -29,6 +31,7 @@ func (u *UnionFind) Union(i int, j int) {
 		return
 	}
 
+	u.numComponents--
 	if u.rank[parentI] < u.rank[parentJ] {
 		u.parent[parentI] = parentJ
 	} else if u.rank[parentI] > u.rank[parentJ] {
